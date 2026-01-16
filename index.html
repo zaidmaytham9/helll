@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نموذج طب الأسنان الذكي - عرض أولي</title>
+    <style>
+        body { margin: 0; overflow: hidden; font-family: sans-serif; }
+        #info {
+            position: absolute;
+            top: 10px;
+            width: 100%;
+            text-align: center;
+            color: white;
+            pointer-events: none;
+            background: rgba(0,0,0,0.5);
+            padding: 10px 0;
+        }
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+    <div id="info">
+        <h2>مشروع تطبيق الأسنان الذكي [cite: 1]</h2>
+        <p>استخدم الماوس لتدوير طقم الأسنان </p>
+    </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        // 1. إعداد المشهد
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x2c3e50);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 5;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        // 2. إضافة إضاءة
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+        scene.add(ambientLight);
+        const pointLight = new THREE.PointLight(0xffffff, 1);
+        pointLight.position.set(5, 5, 5);
+        scene.add(pointLight);
+
+        // 3. إنشاء "طقم أسنان" رمزي (مجموعة من المكعبات البيضاء مرتبة بشكل قوسي)
+        const teethGroup = new THREE.Group();
+        const toothGeometry = new THREE.BoxGeometry(0.3, 0.5, 0.3);
+        const toothMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff });
+
+        for (let i = 0; i < 10; i++) {
+            const angle = (i / 10) * Math.PI - (Math.PI / 2);
+            const tooth = new THREE.Mesh(toothGeometry, toothMaterial);
+            tooth.position.x = Math.cos(angle) * 2;
+            tooth.position.y = Math.sin(angle) * 1;
+            tooth.rotation.z = angle + Math.PI / 2;
+            teethGroup.add(tooth);
+        }
+        
+        scene.add(teethGroup);
+
+        // 4. أدوات التحكم بالتحريك
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+
+        // 5. حلقة التحريك
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // ضبط الحجم عند تغيير نافذة المتصفح
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        animate();
+    </script>
+</body>
+</html>
